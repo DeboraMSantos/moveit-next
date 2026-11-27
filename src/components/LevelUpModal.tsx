@@ -1,5 +1,5 @@
 import { useContext, useEffect } from 'react';
-import Lottie from 'react-lottie';
+import Lottie from 'lottie-react';
 import { ChallengesContext } from '../contexts/ChallengesContext';
 import styles from '../styles/components/LevelUpModal.module.css';
 import loadingAnimation from '../animation/confetti.json';
@@ -18,14 +18,7 @@ export function LevelUpModal() {
   return (
     <div className={styles.overlay}>
       <div className={styles.animation}>
-        <Lottie
-          options={{
-            loop: true,
-            autoplay: true,
-            animationData: loadingAnimation,
-          }}
-          width={300}
-        />
+        <Lottie animationData={loadingAnimation} loop autoplay style={{ width: 300 }} />
       </div>
 
       <div className={styles.container}>

@@ -2,7 +2,7 @@ import { useContext, useRef, useEffect } from 'react';
 import { ChallengesContext } from '../contexts/ChallengesContext';
 import { CountdownContext } from '../contexts/CountdownContext';
 import styles from '../styles/components/ChallengeBox.module.css';
-import Lottie from 'react-lottie';
+import Lottie from 'lottie-react';
 import loadingAnimation from '../animation/clock.json';
 
 export function ChallengeBox() {
@@ -64,14 +64,7 @@ export function ChallengeBox() {
         <div className={styles.challengeNotActive}>
           <strong>O ciclo foi iniciado e no fim você receberá um novo desafio!</strong>
 
-          <Lottie
-            options={{
-              loop: true,
-              autoplay: true,
-              animationData: loadingAnimation,
-            }}
-            width={200}
-          />
+          <Lottie animationData={loadingAnimation} loop autoplay style={{ width: 200 }} />
           <div className={styles.loadingNumber} style={{ width: `100%` }}>{percentTime}% Completo</div>
 
         </div>

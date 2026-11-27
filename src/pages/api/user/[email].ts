@@ -1,38 +1,20 @@
-import { NowRequest, NowResponse } from "@vercel/node";
-import { MongoClient, Db } from "mongodb";
+import type { NextApiRequest, NextApiResponse } from "next";
+import { getDb } from "../../../lib/mongodb";
 
-let cachedDb: Db = null;
-
-const connectToDatabase = async (uri: string) => {
-  if (cachedDb) {
-    return cachedDb;
+export default async function handler(request: NextApiRequest, response: NextApiResponse) {
+  if (request.method !== "GET") {
+    return response.status(405).json({ success: false, message: "Método não permitido" });
   }
 
-  const client = await MongoClient.connect(uri, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  });
-
-  const db = client.db("moveit");
-
-  cachedDb = db;
-
-  return db;
-};
-
-export default async function (request: NowRequest, response: NowResponse) {
-  if (request.method === "GET") {
-    const { email } = request.query;
-    try {
-      const db = await connectToDatabase(process.env.MONGODB_URI);
-      const collection = db.collection("users");
-      const user = await collection.findOne({ email: email });
-      return response.status(200).json({ success: true, user: user || {} });
-    } catch (e) {
-      console.log("FAILED GET", e);
-      return response.status(400).json({ success: false });
-    }
-  } else {
-    return response.status(200).json({ success: true, message: "Sucesso" });
+  const { email } = request.query;
+  try {
+    const db = await getDb();
+    const user = await db
+      .collection("users")
+      .findOne({ email: String(email) }, { projection: { _id: 0 } });
+    return response.status(200).json({ success: true, user: user || {} });
+  } catch (e) {
+    console.error("Erro na API /api/user/[email]", e);
+    return response.status(500).json({ success: false });
   }
 }

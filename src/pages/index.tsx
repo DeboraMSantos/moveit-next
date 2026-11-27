@@ -14,13 +14,9 @@ import { GitHub } from '../components/GitHub';
 import { Footer } from '../components/Footer';
 
 import styles from '../styles/pages/Home.module.css';
-import { useSession } from 'next-auth/client';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import SEO from '../components/SEO';
-import { GetServerSideProps } from 'next';
-import Cookies from 'js-cookie';
-import axios from 'axios';
-import api from '../services/api';
 
 
 interface HomeProps {
@@ -30,17 +26,17 @@ interface HomeProps {
 }
 
 export default function Home(props: HomeProps) {
-  const [session, loading] = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
+
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.push("/login");
+    }
+  }, [status]);
+
   return (
     <>
-      {!session &&
-        useEffect(() => {
-          if (!session) {
-            router.push("/login");
-          }
-        }, [])
-      }
       {
         session && (
           <>
@@ -86,20 +82,3 @@ export default function Home(props: HomeProps) {
     </>
   );
 }
-
-export const getServerSideProps: GetServerSideProps = async (ctx) => {
-  const { email } = ctx.req.cookies;
-
-  if (email == null) {
-    return {
-      props: { user: null }
-    }
-  }
-
-  const { data } = await api.get(`/api/user/${email}`);
-  return {
-    props: {
-      user: data.users ? data.users : null
-    },
-  };
-};

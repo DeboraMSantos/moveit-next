@@ -1,7 +1,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { signOut } from "next-auth/client";
+import { signOut } from "next-auth/react";
 import { useContext, useEffect } from 'react';
 import { FaGithub } from 'react-icons/fa';
 import { AiOutlineClockCircle } from 'react-icons/ai';

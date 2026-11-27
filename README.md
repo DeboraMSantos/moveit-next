@@ -143,3 +143,16 @@ $ yarn dev ou npm run dev
 Este projeto esta sobe a licença MIT. Veja a [LICENÇA](https://opensource.org/licenses/MIT) para saber mais.
 
  Desenvolvido por Débora Moura dos Santos  💻🙋‍♀️  [Entre em contato!](https://www.linkedin.com/in/d%C3%A9bora-moura-dos-santos-57813335/)
+
+## ⚙️ Como rodar localmente (atualizado em 2026)
+
+Requer Node.js 18.18 ou mais novo.
+
+```bash
+cp .env.example .env.local   # preencha MONGODB_URI, GOOGLE_ID, GOOGLE_SECRET e NEXTAUTH_SECRET
+npm install
+npm run dev
+```
+
+Na Vercel, cadastre as mesmas variáveis em *Settings > Environment Variables*
+(com `NEXTAUTH_URL` apontando para o domínio do site).

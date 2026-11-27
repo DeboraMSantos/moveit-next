@@ -4,7 +4,6 @@ import { LevelUpModal } from '../components/LevelUpModal';
 import { ProfileContext } from './ProfileContext';
 import { NotificationContainer, NotificationManager } from 'react-notifications';
 import 'react-notifications/lib/notifications.css';
-import axios from 'axios';
 import api from '../services/api';
 
 
@@ -56,9 +55,10 @@ export function ChallengesProvider({
     api
       .get(`/api/user/${email}`)
       .then((response) => {
-        setChallengesCompleted(response.data.user.challengesCompleted || 0)
-        setLevel(response.data.user.level || 1)
-        setCurrentExperience(response.data.user.totalExperience || 0)
+        const user = response.data.user || {};
+        setChallengesCompleted(user.challengesCompleted || 0)
+        setLevel(user.level || 1)
+        setCurrentExperience(user.totalExperience || 0)
         setLoading(false)
       })
       .catch((e) => {
@@ -67,13 +67,15 @@ export function ChallengesProvider({
   }
 
   useEffect(() => {
-    Notification.requestPermission();
+    if (typeof Notification !== 'undefined') {
+      Notification.requestPermission();
+    }
     LoadDataUser();
   }, []);
 
   useEffect(() => {
     if (!loading) {
-      axios.post(`/api/user`, {
+      api.post(`/api/user`, {
         level: level || 1,
         totalExperience: currentExperience,
         email: email,

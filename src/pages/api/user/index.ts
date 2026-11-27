@@ -1,87 +1,43 @@
-import { NowRequest, NowResponse } from "@vercel/node";
-import { MongoClient, Db } from "mongodb";
+import type { NextApiRequest, NextApiResponse } from "next";
+import { getDb } from "../../../lib/mongodb";
 
-let cachedDb: Db = null;
+export async function getRanking() {
+  const db = await getDb();
+  const users = await db
+    .collection("users")
+    .find({}, { projection: { _id: 0 } })
+    .sort({ totalExperience: -1 })
+    .toArray();
+  return users;
+}
 
-const connectToDatabase = async (uri: string) => {
-  if (cachedDb) {
-    return cachedDb;
-  }
-  const client = await MongoClient.connect(uri, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  });
+export default async function handler(request: NextApiRequest, response: NextApiResponse) {
+  try {
+    if (request.method === "POST") {
+      const { level, email, totalExperience, challengesCompleted, photo, name } = request.body;
 
-  const db = client.db("moveit");
-  cachedDb = db;
-  return db;
-};
-
-export default async function (request: NowRequest, response: NowResponse) {
-  if (request.method === "POST") {
-    try {
-      const {
-        level,
-        email,
-        totalExperience,
-        challengesCompleted,
-        photo,
-        name,
-      } = request.body;
-
-      const db = await connectToDatabase(process.env.MONGODB_URI);
-
-      const collection = db.collection("users");
-
-      const update = await collection.findOne({ email: email });
-
-      if (update) {
-        await collection.updateOne(
-          { _id: update._id },
-          {
-            $set: {
-              level,
-              totalExperience,
-              challengesCompleted,
-              photo,
-              name,
-            },
-          }
-        );
-      } else {
-        await collection.insertOne({
-          level,
-          email,
-          totalExperience,
-          challengesCompleted,
-          photo,
-          name,
-        });
+      if (!email) {
+        return response.status(400).json({ success: false, error: "email é obrigatório" });
       }
 
+      const db = await getDb();
+      await db.collection("users").updateOne(
+        { email },
+        { $set: { level, totalExperience, challengesCompleted, photo, name, email } },
+        { upsert: true }
+      );
+
       return response.status(201).json({ success: true });
-    } catch (e) {
-      return response.status(400).json({ success: false });
     }
-  } else if (request.method === "GET") {
-    const db = await connectToDatabase(process.env.MONGODB_URI);
 
-    const collection = db.collection("users");
+    if (request.method === "GET") {
+      const users = await getRanking();
+      return response.status(200).json({ success: true, users });
+    }
 
-    return new Promise((resolve, reject) => {
-      collection
-        .find()
-        .sort({ totalExperience: -1 })
-        .toArray((err, docs) => {
-          if (err)
-            return response
-              .status(400)
-              .json({ success: false, error: reject(err) });
-
-          return response.status(200).json({ success: true, users: docs });
-        });
-    });
-  } else {
-    return response.status(200).json({ success: true, message: "Sucesso" });
+    return response.status(405).json({ success: false, message: "Método não permitido" });
+  } catch (e) {
+    console.error("Erro na API /api/user", e);
+    return response.status(500).json({ success: false });
   }
 }
